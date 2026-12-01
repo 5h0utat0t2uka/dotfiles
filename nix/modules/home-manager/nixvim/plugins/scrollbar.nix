@@ -6,10 +6,6 @@
       plugin = pkgs.vimPlugins.nvim-scrollbar;
       optional = true;
     }
-    {
-      plugin = pkgs.vimPlugins.nvim-hlslens;
-      optional = true;
-    }
   ];
   plugins.lz-n.plugins = [
     {
@@ -17,28 +13,31 @@
       event = "DeferredUIEnter";
       after = ''
         function()
-          pcall(vim.cmd.packadd, "nvim-hlslens")
           require("scrollbar").setup({
-            show = true,
-            handle = {
-              color = "#3b4252",
+            exclude = {
+              buftypes = { "terminal", "nofile" },
+              filetypes = { "neo-tree", "help", "dashboard" },
             },
-            marks = {
-              Search = { color = "#d08770" },
-              Error = { color = "#bf616a" },
-              Warn = { color = "#B48EAD" },
-              Info = { color = "#A3BE8C" },
-              Hint = { color = "#5E81AC" },
-              Misc = { color = "#EBCB8B" },
-            },
-            handlers = {
+            providers = {
               cursor = true,
               diagnostic = true,
               gitsigns = false,
+              marks = false,
               search = true,
             },
-            autocmd = {
-              render = {
+            marks = {
+              Search = { highlight = { fg = "#d08770" } },
+              Error = { highlight = { fg = "#bf616a" } },
+              Warn = { highlight = { fg = "#B48EAD" } },
+              Info = { highlight = { fg = "#A3BE8C" } },
+              Hint = { highlight = { fg = "#5E81AC" } },
+              Misc = { highlight = { fg = "#EBCB8B" } },
+            },
+            scrollbar = {
+              visibility = "active",
+              thumb = { highlight = { bg = "#3b4252" } },
+              throttle_ms = 100,
+              events = {
                 "BufWinEnter",
                 "TabEnter",
                 "TermEnter",
@@ -49,26 +48,7 @@
                 "VimResized",
                 "WinScrolled",
               },
-              clear = {
-                "BufWinLeave",
-                "TabLeave",
-                "TermLeave",
-                "WinLeave",
-              },
             },
-            excluded_buftypes = {
-              "terminal",
-              "nofile",
-            },
-            excluded_filetypes = {
-              "neo-tree",
-              "help",
-              "dashboard",
-            },
-            throttle_ms = 100,
-          })
-          require("scrollbar.handlers.search").setup({
-            override_lens = function() end,
           })
         end
       '';
