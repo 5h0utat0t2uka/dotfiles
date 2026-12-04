@@ -40,6 +40,10 @@
         greedy = false;
       }
       {
+        name = "rex-app";
+        greedy = true;
+      }
+      {
         name = "karabiner-elements";
         greedy = false;
       }
