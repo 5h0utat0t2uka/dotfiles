@@ -40,7 +40,8 @@
       ./plugins/neoscroll.nix
       ./plugins/noice.nix
       ./plugins/oil.nix
-      ./plugins/scrollbar.nix
+      ./plugins/satellite.nix
+      # ./plugins/scrollbar.nix
       # ./plugins/smear-cursor.nix
       ./plugins/telescope.nix
       ./plugins/treesitter.nix
