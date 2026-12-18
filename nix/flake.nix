@@ -40,29 +40,14 @@
       url = "github:homebrew/homebrew-cask";
       flake = false;
     };
-    # homebrew-tinycast = {
-    #   url = "github:abue-ammar/homebrew-tinycast";
-    #   flake = false;
-    # };
-    # herdr = {
-    #   url = "github:ogulcancelik/herdr";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # wezterm = {
-    #   url = "github:wezterm/wezterm?dir=nix";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
     nixvim = {
       url = "github:nix-community/nixvim";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # git-scrivener = {
-    #   url = "github:5h0utat0t2uka/git-scrivener";
-    # };
     git-scrivener = {
       url = "github:5h0utat0t2uka/git-scrivener";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -198,7 +183,6 @@
           taps = {
             "homebrew/homebrew-core" = inputs.homebrew-core;
             "homebrew/homebrew-cask" = inputs.homebrew-cask;
-            # "abue-ammar/homebrew-tinycast" = inputs.homebrew-tinycast;
           };
         };
       };
