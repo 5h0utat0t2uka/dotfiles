@@ -351,11 +351,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797590572,
-        "narHash": "sha256-HKYx7fwJzaUBBjRfFGRBral5KA2hD+k7L2Zljtl9cr0=",
+        "lastModified": 1797628007,
+        "narHash": "sha256-2rRsS1xDf3duIDs1UVgZxoxAStlSS0SIxGRv6DE7rRE=",
         "owner": "5h0utat0t2uka",
         "repo": "git-scrivener",
-        "rev": "45e14524378264a364af3aa42c67948cf46a5115",
+        "rev": "66c5cb4f8f1e5b6fd63a893ee7eb6120bfbbba0d",
         "type": "github"
       },
       "original": {
