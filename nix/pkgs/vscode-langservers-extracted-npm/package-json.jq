@@ -1,2 +1,6 @@
-del(.devDependencies)
-| .dependencies["vscode-markdown-languageservice"] = "0.5.0-alpha.9"
+del(
+  .devDependencies,
+  .dependencies["vscode-markdown-languageservice"],
+  .bin["vscode-markdown-language-server"]
+)
+| .dependencies.semver = "^7.8.6"

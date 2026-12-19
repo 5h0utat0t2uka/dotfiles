@@ -21,7 +21,7 @@ buildNpmPackage rec {
     cp ${./package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-8yAHUf5R9LwPDUHRxPzShmLazRFL0EIAtKKgV0yiKGU=";
+  npmDepsHash = "sha256-GDGetnqFo4baxq1G3+vM78xjL3G2FETkNLixmmI0rTQ=";
   dontNpmBuild = true;
   npmFlags = [ "--loglevel=error" ];
   nativeBuildInputs = [ makeWrapper ];
@@ -29,22 +29,19 @@ buildNpmPackage rec {
   installPhase = ''
     runHook preInstall
     pkgdir="$out/lib/node_modules/vscode-langservers-extracted"
-    mkdir -p "$pkgdir" "$out/bin"
-    cp -R package.json README.md LICENSE lib bin node_modules "$pkgdir"
-    for exe in \
-      vscode-css-language-server \
-      vscode-eslint-language-server \
-      vscode-html-language-server \
-      vscode-json-language-server \
-      vscode-markdown-language-server
-    do
+    mkdir -p "$pkgdir/bin" "$pkgdir/lib" "$out/bin"
+    cp -R package.json README.md LICENSE node_modules "$pkgdir"
+    for lang in css eslint html json; do
+      exe="vscode-$lang-language-server"
+      cp "bin/$exe" "$pkgdir/bin/"
+      cp -R "lib/$lang-language-server" "$pkgdir/lib/"
       makeWrapper ${nodejs}/bin/node "$out/bin/$exe" \
         --add-flags "$pkgdir/bin/$exe"
     done
     runHook postInstall
   '';
   meta = {
-    description = "HTML/CSS/JSON/ESLint/Markdown language servers extracted from VS Code";
+    description = "HTML/CSS/JSON/ESLint language servers extracted from VS Code";
     homepage = "https://github.com/hrsh7th/vscode-langservers-extracted";
     license = lib.licenses.mit;
     mainProgram = "vscode-html-language-server";

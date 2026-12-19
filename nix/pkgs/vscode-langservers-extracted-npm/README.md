@@ -3,7 +3,7 @@
 | 条件 | 理由 |
 |:---|:---|
 | `vscode-langservers-extracted`のバージョン更新 | tarball が変わるので依存ツリーが変わる。`src.hash` も再取得が必要 |
-| `package-json.jq` の更新 | `vscode-markdown-languageservice` のピン変更、他の依存の上書き追加など、`package.json` を変えれば lock も変わる |
+| `package-json.jq` の更新 | Nixvim では HTML・CSS・JSON・ESLint のみを使用する。Markdown サーバーの除外など、依存や実行ファイルの指定を変えたら lock も更新する |
 | 依存に脆弱性が発生した場合 | `npm install --package-lock-only vscode-uri@x.y.z` 等で該当依存を上げる必要がある |
 
 
