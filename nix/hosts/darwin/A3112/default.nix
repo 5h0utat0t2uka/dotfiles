@@ -68,7 +68,7 @@ in
         fzf
         gh
         # gitleaks
-        gifski
+        # gifski
         # gnupg
         hyperfine
         just
