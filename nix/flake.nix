@@ -55,9 +55,14 @@
       inputs.agent-skills.follows = "agent-skills";
     };
     # skills
+    # TODO: 最新の nixpkgs では zig 0.15.2 (ax -> bun2nix 経由) のビルドが macOS で失敗するため、
+    #       動作確認済みの nixpkgs に固定している。修正されたら nixpkgs-ax を削除し、
+    #       下記コメントアウトの `inputs.nixpkgs.follows = "nixpkgs";` に戻す。
+    nixpkgs-ax.url = "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575";
     ax = {
       url = "github:yusukebe/ax";
-      inputs.nixpkgs.follows = "nixpkgs";
+      # inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-ax";
     };
     modern-web-guidance = {
       url = "github:GoogleChrome/modern-web-guidance";
