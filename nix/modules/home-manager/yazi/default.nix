@@ -1,19 +1,18 @@
 { pkgs, ... }:
 
 {
-  # home.packages = [
-  #   inputs.mddog.packages.${pkgs.stdenv.hostPlatform.system}.default
-  # ];
   programs.yazi = {
     enable = true;
     enableZshIntegration = true;
     shellWrapperName = "yy";
-    # plugins.mddog = ./mddog.yazi;
+    plugins.piper = pkgs.yaziPlugins.piper;
     settings = {
-      # plugin.prepend_previewers = [
-      #   { url = "*.md"; run = "mddog"; }
-      #   { url = "*.markdown"; run = "mddog"; }
-      # ];
+      plugin.prepend_previewers = [
+        {
+          url = "*.{md,markdown}";
+          run = ''piper -- GLOW_PAGER=false CLICOLOR_FORCE=1 glow -w="$w" -s=dark "$1"'';
+        }
+      ];
       preview = {
         wrap = "yes";
         max_width = 1200;
