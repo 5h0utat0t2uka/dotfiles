@@ -7,28 +7,59 @@
 
 ## コミット用の開発環境
 
-プロジェクトルートの `.envrc` が `nix/flake.nix` の開発用シェルを読み込みます。
-`pre-commit` と `betterleaks` は `nix/flake.lock` で固定されたものを使います。
-コミットのために `nix/` へ移動する必要はありません。
+フックは [nix/pre-commit.nix](../nix/pre-commit.nix) に定義します。
+[git-hooks.nix](https://github.com/cachix/git-hooks.nix) が開発シェルの読み込み時に
+ルートの `.pre-commit-config.yaml` を Nix ストアへのシンボリックリンクとして生成し、
+[prek](https://prek.j178.dev/) の pre-commit フックを導入します。
+生成ファイルは編集・コミットしません。新しい Mac では `scripts/setup.sh --apply` が導入と設定の検証も行います。
+
+初回と `.envrc` 変更時は内容を確認してから、リポジトリのルートで実行します。
 
 ```sh
 cd ~/.local/share/chezmoi
 direnv allow
-pre-commit run --all-files --show-diff-on-failure
+direnv exec . prek validate-config .pre-commit-config.yaml
+just prek
 ```
 
-初回と `.envrc` の変更時には、内容を確認してから `direnv allow` を実行します。
-環境の読み込み時に `pre-commit install` を実行し、フックのNixストア参照を更新します。
-flakeの評価に失敗した場合は古い環境へフォールバックせず停止します。
-`darwin-rebuild switch` は不要です。
+`just prek` はリポジトリのルートで `direnv exec . prek run --all-files --show-diff-on-failure` を実行します。
+`Justfile.tmpl` を更新したら、`chezmoi apply ~/Justfile` で反映してください。
 
-nix-direnvは開発環境をGCから保護しますが、`.direnv/` やそのGC rootを削除した場合は再構築が必要です。
-クリーンアップ後にフックの参照切れが発生したら、ルートで `direnv reload` を実行し、
-次のプロンプトで環境の読み込みが成功したことを確認してください。
-GUIからコミットする場合も、初回・lock更新後には先にターミナルで環境を読み込んでください。
+旧設定からの移行時は、prek が従来の標準フックを置き換えます。
+登録の確認には `git hook list pre-commit`、ステージ済みの変更の検査には `git hook run pre-commit` を使います。
+引数なしの `prek validate-config` は Git が無視する設定を見落とすため、検証するファイル名を指定します。
 
-参考: [nix-direnv](https://github.com/nix-community/nix-direnv#flakes-support)、
-[pre-commit](https://pre-commit.com/#usage)。
+direnv を使わずに導入する場合は、次のコマンドで設定の検証まで行えます。
+
+```sh
+nix develop ./nix --no-update-lock-file --command prek validate-config .pre-commit-config.yaml
+```
+
+### フックの更新と検証
+
+`nix/flake.lock` でバージョンを固定します。リポジトリのルートで更新したい input を指定します。
+
+| 更新対象 | コマンド |
+| --- | --- |
+| git-scrivener と共有する git-hooks.nix | `nix flake update git-hooks --flake ./nix` |
+| prek、各検査ツールを含む nixpkgs | `nix flake update nixpkgs --flake ./nix` |
+
+更新後は以下を実行します。
+
+```sh
+nix flake check ./nix   # just check でも同じ検証
+just check-build
+direnv exec . prek validate-config .pre-commit-config.yaml
+just prek
+```
+
+- Betterleaks は `--all-files` 実行時もステージ済みの差分を検査します。メジャー更新時は [v1.10.1 の公式フック](https://github.com/betterleaks/betterleaks/blob/v1.10.1/.pre-commit-hooks.yaml) と更新先の定義を比較し、`nix/pre-commit.nix` のコマンドも見直してください。
+- 新規ファイルの上限は 500 KiB（`--maxkb=500`）です。
+- zizmor は [公式フック](https://github.com/zizmorcore/zizmor-pre-commit/blob/v1.33.1/.pre-commit-hooks.yaml) と同じ範囲のワークフロー、アクション、Dependabot、pre-commit の YAML を検査します。
+
+[nix-direnv](https://github.com/nix-community/nix-direnv#flakes-support) は `nix/flake.nix`、`nix/flake.lock`、`nix/pre-commit.nix` の変更を監視します。
+評価失敗時は古い環境にフォールバックしません。GUI からコミットする場合も更新後にターミナルで先に環境を読み込んでください。
+フックの更新に `darwin-rebuild switch` は不要です。
 
 ## 自動更新  
 [GitHub Actions](https://github.com/5h0utat0t2uka/dotfiles/blob/main/.github/workflows/nix-update-check.yml) で全てのinputを更新して `nix flake check`, `nix build` の確認を行い、エラーがなければ `flake.lock` を更新してPRを作成するので、マージ後にローカルにで取り込んで更新する  
@@ -50,7 +81,7 @@ just switch
 | 特定の input | `nix flake update home-manager darwin nixvim --flake ~/.local/share/chezmoi/nix` | 〃 |
 | 全ての input | `nix flake update --flake ~/.local/share/chezmoi/nix` | 〃 |
 
-### `flake.lcok` 更新後の検証と反映  
+### `flake.lock` 更新後の検証と反映
 ``` sh
 # 評価と検証
 just check
@@ -68,8 +99,9 @@ just check-build
 just switch
 
 # 問題なければ
-pre-commit run --all-files --show-diff-on-failure
-git add .
+cd ~/.local/share/chezmoi
+just prek
+git add -- nix/flake.lock
 git commit -m "update flake inputs"
 ```
 

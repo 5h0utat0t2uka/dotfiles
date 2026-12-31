@@ -352,7 +352,7 @@ verify_result() {
   local status current_shell desired_shell output mode actual attempt ready
   [[ "$(/usr/bin/readlink /run/current-system)" == "$SYSTEM_PATH" ]] || die "The active system differs from the built configuration."
   local profile="/etc/profiles/per-user/$USER_NAME"
-  [[ -x "$profile/bin/chezmoi" && -x "$profile/bin/pre-commit" && -x "$profile/bin/zsh" ]] || die "Home Manager tools are missing."
+  [[ -x "$profile/bin/chezmoi" && -x "$profile/bin/zsh" ]] || die "Home Manager tools are missing."
   [[ "$(/opt/homebrew/bin/brew --prefix)" == /opt/homebrew ]] || die "Homebrew is unavailable at its expected prefix."
   status="$(cm --config "$CHEZMOI_CONFIG" status)"
   [[ -z "$status" ]] || die "chezmoi still reports differences. Run chezmoi status to inspect paths."
@@ -380,7 +380,10 @@ verify_result() {
   (( ready == 1 )) || die "SOPS outputs are missing or have unexpected permissions. Check ~/Library/Logs/SopsNix locally."
 
   STAGE=hooks
-  "$profile/bin/pre-commit" install --config "$REPO_DIR/.pre-commit-config.yaml"
+  "$NIX" develop --no-update-lock-file "$FLAKE_DIR" --command prek validate-config .pre-commit-config.yaml
+  [[ -L "$REPO_DIR/.pre-commit-config.yaml" ]] || die "git-hooks.nix did not link the hook configuration."
+  "$profile/bin/git" -C "$REPO_DIR" hook list pre-commit >/dev/null || die "No pre-commit hook was installed."
+
   current_shell="$(/usr/bin/dscl . -read "/Users/$USER_NAME" UserShell)"
   desired_shell="$("$TOOLS/jq" -r '.shell' "$WORK_DIR/config.json")"
   if [[ "${current_shell#UserShell: }" != "$desired_shell" ]]; then

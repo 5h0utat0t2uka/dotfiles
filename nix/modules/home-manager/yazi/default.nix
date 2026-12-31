@@ -1,11 +1,19 @@
 { pkgs, ... }:
 
 {
+  # home.packages = [
+  #   inputs.mddog.packages.${pkgs.stdenv.hostPlatform.system}.default
+  # ];
   programs.yazi = {
     enable = true;
     enableZshIntegration = true;
     shellWrapperName = "yy";
+    # plugins.mddog = ./mddog.yazi;
     settings = {
+      # plugin.prepend_previewers = [
+      #   { url = "*.md"; run = "mddog"; }
+      #   { url = "*.markdown"; run = "mddog"; }
+      # ];
       preview = {
         wrap = "yes";
         max_width = 1200;

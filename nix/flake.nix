@@ -48,21 +48,25 @@
       url = "github:nix-community/nixvim";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # mddog = {
+    #   url = "github:qu8n/mddog";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
     git-scrivener = {
       url = "github:5h0utat0t2uka/git-scrivener";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.git-hooks.follows = "git-hooks";
       inputs.home-manager.follows = "home-manager";
       inputs.agent-skills.follows = "agent-skills";
     };
     # skills
-    # TODO: 最新の nixpkgs では zig 0.15.2 (ax -> bun2nix 経由) のビルドが macOS で失敗するため、
-    #       動作確認済みの nixpkgs に固定している。修正されたら nixpkgs-ax を削除し、
-    #       下記コメントアウトの `inputs.nixpkgs.follows = "nixpkgs";` に戻す。
-    nixpkgs-ax.url = "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575";
     ax = {
       url = "github:yusukebe/ax";
-      # inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nixpkgs.follows = "nixpkgs-ax";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     modern-web-guidance = {
       url = "github:GoogleChrome/modern-web-guidance";
@@ -72,7 +76,9 @@
 
   outputs =
     inputs@{
+      self,
       nixpkgs,
+      git-hooks,
       darwin,
       home-manager,
       nix-homebrew,
@@ -253,18 +259,22 @@
           };
         }
       );
+      checks = forAllSystems (system: {
+        pre-commit = import ./pre-commit.nix {
+          inherit git-hooks system;
+          pkgs = nixpkgs.legacyPackages.${system};
+        };
+      });
       devShells = forAllSystems (
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
+          preCommit = self.checks.${system}.pre-commit;
         in
         {
           default = pkgs.mkShellNoCC {
-            packages = with pkgs; [
-              pre-commit
-              betterleaks
-              nixfmt
-            ];
+            packages = preCommit.enabledPackages;
+            inherit (preCommit) shellHook;
           };
         }
       );

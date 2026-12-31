@@ -24,7 +24,7 @@
       "inputs": {
         "bun2nix": "bun2nix",
         "nixpkgs": [
-          "nixpkgs-ax"
+          "nixpkgs"
         ]
       },
       "locked": {
@@ -296,7 +296,6 @@
       "inputs": {
         "flake-compat": "flake-compat_2",
         "nixpkgs": [
-          "git-scrivener",
           "nixpkgs"
         ]
       },
@@ -342,7 +341,9 @@
           "agent-skills"
         ],
         "flake-utils": "flake-utils",
-        "git-hooks": "git-hooks",
+        "git-hooks": [
+          "git-hooks"
+        ],
         "home-manager": [
           "home-manager"
         ],
@@ -502,22 +503,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-ax": {
-      "locked": {
-        "lastModified": 1797493581,
-        "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
-        "type": "github"
-      }
-    },
     "nixpkgs-regression": {
       "locked": {
         "lastModified": 1643052045,
@@ -578,6 +563,7 @@
         "ax": "ax",
         "darwin": "darwin",
         "determinate": "determinate",
+        "git-hooks": "git-hooks",
         "git-scrivener": "git-scrivener",
         "home-manager": "home-manager",
         "homebrew-cask": "homebrew-cask",
@@ -585,7 +571,6 @@
         "modern-web-guidance": "modern-web-guidance",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs_2",
-        "nixpkgs-ax": "nixpkgs-ax",
         "nixvim": "nixvim",
         "sops-nix": "sops-nix"
       }

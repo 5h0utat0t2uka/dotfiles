@@ -18,6 +18,11 @@ update-all:
 check:
   nix flake check {{ "{{flake}}" }}
 
+# dotfiles の全ファイルを検査
+[working-directory: "{{ .chezmoi.sourceDir }}"]
+prek:
+  direnv exec . prek run --all-files --show-diff-on-failure
+
 # 現在の flake.lock のビルドを検証
 check-build:
   nix build {{ "{{flake}}" }}#darwinConfigurations.{{ "{{hostname}}" }}.system --no-link
