@@ -106,6 +106,10 @@
         bold = true;
       };
       indicator = {
+        padding = {
+          open = "▐";
+          close = "▌";
+        };
         preview = {
           underline = false;
         };
