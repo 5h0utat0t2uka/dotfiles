@@ -91,10 +91,11 @@
         conds = [ ];
       };
       mgr = {
-        border_symbol = " ";
-        # border_style = {
-        #   fg = "black";
-        # };
+        # border_symbol = " ";
+        border_symbol = "│";
+        border_style = {
+          fg = "black";
+        };
         cwd = {
           fg = "blue";
           bold = true;
