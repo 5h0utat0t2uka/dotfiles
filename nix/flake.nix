@@ -52,10 +52,6 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # mddog = {
-    #   url = "github:qu8n/mddog";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
     git-scrivener = {
       url = "github:5h0utat0t2uka/git-scrivener";
       inputs.nixpkgs.follows = "nixpkgs";
